@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThumbShield Dev Console</title>
+<style>
+  :root{--bg:#f5f7fa;--card:#fff;--ink:#16202e;--muted:#5b6778;--line:#dde3ec;--brand:#0f8f83;--brand-ink:#fff;--bad:#b3261e;--ok:#0b6d63;--warn:#8a5a00}
+  @media (prefers-color-scheme:dark){:root{--bg:#0e1a2b;--card:#15233a;--ink:#e8eef7;--muted:#9fb0c7;--line:#2a3b55;--brand:#2bb5a6;--brand-ink:#06201d;--bad:#ff8a80;--ok:#6fe0d0;--warn:#f0b429}}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{padding:18px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:18px} header p{margin:0;color:var(--muted);font-size:13px}
+  #status{font-weight:600;font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)} #status.in{color:var(--ok);border-color:var(--ok)}
+  main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+  @media (min-width:860px){main{grid-template-columns:minmax(0,420px) minmax(0,1fr)}}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px} section h2{margin:0 0 10px;font-size:15px}
+  label{display:block;font-size:12px;color:var(--muted);margin:8px 0 2px} input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px} .hidden{display:none}
+  button{font:inherit;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer;margin:10px 6px 0 0}
+  button.ghost{background:transparent;color:var(--brand)} button.small{padding:4px 8px;font-size:12px;margin:4px 4px 0 0}
+  .demo{font-size:12px;color:var(--muted);margin-top:8px} .stack{display:grid;gap:16px;align-content:start}
+  #view{min-height:120px} .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:10px} .tile b{display:block;font-size:22px} .tile span{font-size:12px;color:var(--muted)}
+  .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px} .bar i{display:block;height:100%;background:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px} th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)} th{color:var(--muted);font-weight:600}
+  pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto}
+  .code{font-weight:700} .code.ok{color:var(--ok)} .code.err{color:var(--bad)} .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ThumbShield Dev Console</h1><p>Temporary test page for the backend. The React frontend will replace it.</p></div>
+  <div id="status">Not logged in</div>
+</header>
+<main>
+  <div class="stack">
+    <section>
+      <h2>Log in</h2>
+      <label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username">
+      <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password">
+      <button id="btn-login">Log in</button><button id="btn-logout" class="ghost">Log out</button>
+      <div class="demo">Demo accounts (dev profile):
+        <button class="ghost small" data-demo="learner@thumbshield.local|Learner123!">Learner</button>
+        <button class="ghost small" data-demo="educator@thumbshield.local|Educator123!">Educator</button>
+        <button class="ghost small" data-demo="admin@thumbshield.local|Admin123!">Admin</button>
+      </div>
+    </section>
+    <section>
+      <h2>Register</h2>
+      <div class="row"><div><label for="rg-fname">First name</label><input id="rg-fname"></div><div><label for="rg-lname">Last name</label><input id="rg-lname"></div></div>
+      <label for="rg-email">Email</label><input id="rg-email" type="email">
+      <label for="rg-pass">Password (8 to 64 characters)</label><input id="rg-pass" type="password" autocomplete="new-password">
+      <label for="rg-role">Role</label><select id="rg-role"><option>LEARNER</option><option>EDUCATOR</option></select>
+      <div id="rg-edu" class="row hidden"><div><label for="rg-course">What course do you teach?</label><input id="rg-course"></div></div>
+      <button id="btn-register">Register</button>
+    </section>
+    <section>
+      <h2>My profile</h2>
+      <button id="btn-profile-load" class="ghost" style="margin-top:0">Load profile</button>
+      <div id="pf-form" class="hidden">
+        <div class="row"><div><label for="pf-fname">First name</label><input id="pf-fname"></div><div><label for="pf-lname">Last name</label><input id="pf-lname"></div></div>
+        <label for="pf-email">Email</label><input id="pf-email" type="email">
+        <div id="pf-learner" class="hidden">
+          <div class="row"><div><label for="pf-goal">Daily focus goal (min)</label><input id="pf-goal" type="number" min="1" max="1440"></div>
+          <div><label for="pf-mode">Preferred content</label><select id="pf-mode"><option>TEXT</option><option>DIAGRAM</option><option>AUDIO</option></select></div></div>
+          <div class="row"><div><label for="pf-tier">Strictness tier</label><select id="pf-tier"><option>HARD_BLOCK</option><option>DELAYED_ENTRY</option></select></div>
+          <div><label for="pf-pass">Pass threshold (1-10)</label><input id="pf-pass" type="number" min="1" max="10"></div></div>
+          <label for="pf-cool">Cooldown (seconds)</label><input id="pf-cool" type="number" min="0" max="3600">
+        </div>
+        <div id="pf-educator" class="row hidden"><div><label for="pf-course">Course you teach</label><input id="pf-course"></div></div>
+        <button id="btn-profile-save">Save profile</button>
+      </div>
+      <h2 style="margin-top:18px">Change password</h2>
+      <label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="current-password">
+      <label for="pw-new">New password</label><input id="pw-new" type="password" autocomplete="new-password">
+      <button id="btn-password">Change password</button>
+    </section>
+  </div>
+  <div class="stack">
+    <section>
+      <h2>Dashboards</h2>
+      <button id="btn-learner" style="margin-top:0">Learner dashboard</button>
+      <button id="btn-educator">Educator dashboard</button>
+      <button id="btn-me" class="ghost">Who am I? (/api/auth/me)</button>
+      <div id="view" class="muted">Log in, then open a dashboard.</div>
+    </section>
+    <section>
+      <h2>Last response</h2>
+      <div id="resp-line" class="muted">Nothing sent yet.</div>
+      <pre id="resp-body"></pre>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get() { try { return JSON.parse(sessionStorage.getItem('ts-auth') || 'null'); } catch (e) { return null; } },
+  set(v) { try { sessionStorage.setItem('ts-auth', JSON.stringify(v)); } catch (e) {} },
+  clear() { try { sessionStorage.removeItem('ts-auth'); } catch (e) {} }
+};
+let auth = store.get();
+
+function el(tag, text, cls) { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; }
+function show(id, on) { $(id).classList.toggle('hidden', !on); }
+
+function renderStatus() {
+  const s = $('status');
+  if (auth && auth.user) { s.textContent = auth.user.fname + ' ' + auth.user.lname + ' (' + auth.user.role + ')'; s.className = 'in'; }
+  else { s.textContent = 'Not logged in'; s.className = ''; }
+}
+
+async function api(method, path, body) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (auth && auth.token) headers['Authorization'] = 'Bearer ' + auth.token;
+  let res, data = null;
+  try {
+    res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch (e) {
+    showResponse(method, path, 0, { message: 'Could not reach the server: ' + e.message });
+    return { ok: false, status: 0, data: null };
+  }
+  const text = await res.text();
+  if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+  showResponse(method, path, res.status, data);
+  if (res.status === 401 && auth) { auth = null; store.clear(); renderStatus(); }
+  return { ok: res.ok, status: res.status, data };
+}
+
+function showResponse(method, path, status, data) {
+  const line = $('resp-line'); line.textContent = '';
+  line.append(el('span', method + ' ' + path + '  ', 'muted'), el('span', String(status || 'ERR'), 'code ' + (status >= 200 && status < 300 ? 'ok' : 'err')));
+  $('resp-body').textContent = data === null || data === '' ? '(empty body)' : (typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+}
+
+// ---- auth
+$('btn-login').onclick = async () => {
+  const r = await api('POST', '/api/auth/login', { email: $('li-email').value, password: $('li-pass').value });
+  if (r.ok) { auth = { token: r.data.token, user: r.data.user }; store.set(auth); renderStatus(); $('li-pass').value = ''; }
+};
+$('btn-logout').onclick = async () => {
+  const r = await api('POST', '/api/auth/logout');
+  if (r.ok) { auth = null; store.clear(); renderStatus(); $('view').textContent = 'Logged out. The old token no longer works.'; }
+};
+$('btn-me').onclick = () => api('GET', '/api/auth/me');
+document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => {
+  const [email, pass] = b.dataset.demo.split('|'); $('li-email').value = email; $('li-pass').value = pass;
+});
+$('rg-role').onchange = () => show('rg-edu', $('rg-role').value === 'EDUCATOR');
+$('btn-register').onclick = async () => {
+  const body = { fname: $('rg-fname').value, lname: $('rg-lname').value, email: $('rg-email').value, password: $('rg-pass').value, role: $('rg-role').value };
+  if (body.role === 'EDUCATOR') { body.teachingCourse = $('rg-course').value; }
+  const r = await api('POST', '/api/auth/register', body);
+  if (r.ok) { $('li-email').value = body.email; $('li-pass').value = body.password; }
+};
+
+// ---- profile
+function fillProfile(p) {
+  show('pf-form', true);
+  $('pf-fname').value = p.fname; $('pf-lname').value = p.lname; $('pf-email').value = p.email;
+  show('pf-learner', p.role === 'LEARNER'); show('pf-educator', p.role === 'EDUCATOR');
+  if (p.role === 'LEARNER') { $('pf-goal').value = p.dailyFocusGoalMin; $('pf-mode').value = p.preferredContentMode; $('pf-tier').value = p.strictnessTier; $('pf-pass').value = p.passThreshold; $('pf-cool').value = p.cooldownSec; }
+  if (p.role === 'EDUCATOR') { $('pf-course').value = p.teachingCourse || ''; }
+}
+$('btn-profile-load').onclick = async () => { const r = await api('GET', '/api/profile'); if (r.ok) fillProfile(r.data); };
+$('btn-profile-save').onclick = async () => {
+  const num = id => $(id).value === '' ? null : Number($(id).value);
+  const body = { fname: $('pf-fname').value, lname: $('pf-lname').value, email: $('pf-email').value };
+  if (!$('pf-learner').classList.contains('hidden')) Object.assign(body, { dailyFocusGoalMin: num('pf-goal'), preferredContentMode: $('pf-mode').value, strictnessTier: $('pf-tier').value, passThreshold: num('pf-pass'), cooldownSec: num('pf-cool') });
+  if (!$('pf-educator').classList.contains('hidden')) Object.assign(body, { teachingCourse: $('pf-course').value });
+  const r = await api('PUT', '/api/profile', body);
+  if (r.ok) { fillProfile(r.data); if (auth) { auth.user = { ...auth.user, fname: r.data.fname, lname: r.data.lname, email: r.data.email }; store.set(auth); renderStatus(); } }
+};
+$('btn-password').onclick = async () => {
+  const r = await api('PUT', '/api/profile/password', { currentPassword: $('pw-cur').value, newPassword: $('pw-new').value });
+  if (r.ok) { $('pw-cur').value = ''; $('pw-new').value = ''; }
+};
+
+// ---- dashboards
+function tile(value, label) { const t = el('div', undefined, 'tile'); t.append(el('b', String(value)), el('span', label)); return t; }
+const pct = v => v === null || v === undefined ? 'no data' : v + '%';
+
+function renderLearner(d) {
+  const v = $('view'); v.textContent = ''; v.className = '';
+  v.append(el('div', 'Welcome back, ' + d.learner.fname));
+  v.append(el('div', 'Today: ' + d.focus.todayMin + ' of ' + d.focus.dailyGoalMin + ' min (' + d.focus.goalPercent + '%)', 'muted'));
+  const bar = el('div', undefined, 'bar'); const fill = document.createElement('i'); fill.style.width = d.focus.goalPercent + '%'; bar.append(fill); v.append(bar);
+  v.append(el('div', d.activeSession ? 'Active session: ' + (d.activeSession.deckTitle || 'no deck') + ' (' + d.activeSession.plannedMin + ' min)' : 'No active focus session.', 'muted'));
+  const tiles = el('div', undefined, 'tiles');
+  tiles.append(tile(d.reviewQueueDue, 'cards due for review'), tile(d.week.focusMin, 'focus min this week'), tile(d.week.sessionsCompleted, 'sessions completed'), tile(d.week.exitAttempts, 'exit attempts'), tile(d.week.returnedToLesson, 'returned to lesson'), tile(pct(d.week.checkpointAccuracyPercent), 'checkpoint accuracy'), tile(pct(d.week.swipeAccuracyPercent), 'swipe accuracy'));
+  v.append(tiles);
+  v.append(el('div', 'My courses', 'code'));
+  if (!d.courses.length) v.append(el('div', 'Not enrolled in any course yet.', 'muted'));
+  d.courses.forEach(c => { v.append(el('div', c.courseCode + ' - ' + c.title)); c.decks.forEach(k => v.append(el('div', '   ' + k.title + ' (' + k.cardCount + ' cards)', 'muted'))); });
+}
+
+function renderEducator(d) {
+  const v = $('view'); v.textContent = ''; v.className = '';
+  v.append(el('div', 'Educator overview for ' + d.educator.fname + ' ' + d.educator.lname));
+  const tiles = el('div', undefined, 'tiles');
+  tiles.append(tile(d.totals.courses, 'courses'), tile(d.totals.decks, 'decks'), tile(d.totals.cards, 'micro-cards'), tile(d.totals.learners, 'learners'));
+  v.append(tiles);
+  if (!d.courses.length) { v.append(el('div', 'No courses yet.', 'muted')); return; }
+  const table = document.createElement('table'); const head = document.createElement('tr');
+  ['Course', 'Learners', 'Decks', 'Cards', 'Avg mastery', 'Checkpoint acc.', 'Exits'].forEach(h => head.append(el('th', h)));
+  table.append(head);
+  d.courses.forEach(c => { const r = document.createElement('tr'); [c.courseCode + ' ' + c.title, c.enrolledLearners, c.deckCount, c.cardCount, c.averageMastery === null ? 'no data' : c.averageMastery, pct(c.checkpointAccuracyPercent), c.exitAttempts].forEach(x => r.append(el('td', String(x)))); table.append(r); });
+  v.append(table);
+}
+
+$('btn-learner').onclick = async () => { const r = await api('GET', '/api/dashboard/learner'); if (r.ok) renderLearner(r.data); else $('view').textContent = r.data && r.data.message ? r.data.message : 'Request failed.'; };
+$('btn-educator').onclick = async () => { const r = await api('GET', '/api/dashboard/educator'); if (r.ok) renderEducator(r.data); else $('view').textContent = r.data && r.data.message ? r.data.message : 'Request failed.'; };
+
+renderStatus();
+</script>
+</body>
+</html>
