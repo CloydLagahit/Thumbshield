@@ -23,6 +23,7 @@ export default function LearnerDashboardPage() {
   const [session, setSession] = useState(null);   // the session we started here
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [note, setNote] = useState('');
+  const [newApp, setNewApp] = useState('');         // text typed in the "add your own app" box
   const resumed = useRef(false);              // resume a server-side session only once, on first load
 
   const decks = useMemo(
@@ -59,6 +60,31 @@ export default function LearnerDashboardPage() {
     const id = setInterval(() => setSecondsLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(id);
   }, [session]);
+
+  // Add a distraction app that the learner types in (for example "TikTok").
+  async function addApp(e) {
+    e.preventDefault();                                   // stop the page from reloading
+    const name = newApp.trim();
+    if (!name) return;
+    if (apps.some((a) => a.appLabel?.toLowerCase() === name.toLowerCase())) {
+      setNote('You already added that app.');
+      return;
+    }
+    setNote('');
+    try {
+      const saved = await api('POST', '/api/blocked-apps', {
+        learner: { userId: user.userId },
+        packageName: 'custom.' + name.toLowerCase().replace(/[^a-z0-9]+/g, '.'),
+        appLabel: name,
+        tier: 'HARD_BLOCK',
+      });
+      setApps([...apps, saved]);                          // show it in the list
+      setPicked({ ...picked, [saved.blockedAppId]: true }); // and select it right away
+      setNewApp('');                                      // empty the box
+    } catch (err) {
+      setNote(err.message);
+    }
+  }
 
   async function start() {
     setNote('');
@@ -178,12 +204,24 @@ export default function LearnerDashboardPage() {
         )}
         {panel === 'apps' && (
           <div className="picker">
-            {apps.length === 0 && <p className="muted">No blocked apps saved on your account yet.</p>}
+            {apps.length === 0 && <p className="muted">No apps yet. Type one below.</p>}
             {apps.map((a) => (
               <button key={a.blockedAppId} className="pick" aria-pressed={Boolean(picked[a.blockedAppId])} onClick={() => setPicked({ ...picked, [a.blockedAppId]: !picked[a.blockedAppId] })}>
                 <span>{a.appLabel}</span><span className="tag">{picked[a.blockedAppId] ? 'Selected' : 'Off'}</span>
               </button>
             ))}
+            <form onSubmit={addApp} style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+              <div className="field" style={{ flex: 1, minWidth: 0, margin: 0 }}>
+                <input
+                  value={newApp}
+                  onChange={(e) => setNewApp(e.target.value)}
+                  placeholder="Type an app, e.g. TikTok"
+                  maxLength={40}
+                  aria-label="Add your own distraction app"
+                />
+              </div>
+              <button type="submit" className="btn" disabled={!newApp.trim()}>Add</button>
+            </form>
           </div>
         )}
 
