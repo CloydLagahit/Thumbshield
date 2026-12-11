@@ -1,4 +1,5 @@
 // TAYO - Learner dashboard (Home / focus setup)
+//LearnerDashboardPage.jsx is the Focus screen and has two faces.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../common/api.js';
