@@ -1,4 +1,5 @@
 // TAYO - Dashboard data hook
+//useDashboard.js loads one API path and returns
 import { useEffect, useState } from 'react';
 import { api } from '../../common/api.js';
 
